@@ -141,6 +141,21 @@ button.chip{min-height:40px;padding-inline:6px 12px}
 .sw{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;min-height:44px;flex:1 1 260px}
 .sw input,.qr input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:#4b661c}
 .cat{font-size:19px;margin:22px 0 8px;color:var(--mut)}
+.locs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.lt{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--card);border-radius:18px;padding:14px;min-height:122px;border:2px solid transparent}
+.lt svg{width:30px;height:30px;margin-bottom:6px;color:var(--ol);flex:none}
+.lt b{font-size:18px;font-weight:500;line-height:1.2}
+.lt span{font-size:14px;color:var(--mut)}.lt .lw{color:var(--tom);font-weight:500}.lt .ok{color:var(--ol)}
+.lt.all{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:64px;background:var(--ink);color:var(--bg)}
+.lt.all svg{color:var(--sun);margin:0}.lt.all span{color:inherit;opacity:.85}.lt.all .lw{color:#ff8a78;opacity:1}
+.locs.mini{display:flex;overflow-x:auto;gap:8px;margin-bottom:14px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.locs.mini .lt{flex:none;min-height:44px;flex-direction:row;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;scroll-snap-align:start;background:var(--card);color:var(--ink)}
+.locs.mini .lt svg{width:20px;height:20px;margin:0;color:var(--ol)}.locs.mini .lt b{font-size:15px;white-space:nowrap}
+.locs.mini .lt.on{background:var(--ink);color:var(--bg)}.locs.mini .lt.on svg{color:var(--sun)}
+.lt i{font-style:normal;background:var(--tom);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;line-height:20px;padding:0 6px;text-align:center}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--mut);text-decoration:none;font-size:15px;margin:-6px 0 6px}
+.qg{font:500 15px/1.3 Rubik,sans-serif;color:var(--mut);margin:16px 0 2px}
+@media(min-width:640px){.locs:not(.mini){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .il{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .it{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:8px 12px}
 .it.low{background:var(--tomb)}
@@ -162,11 +177,13 @@ button.chip{min-height:40px;padding-inline:6px 12px}
 @media(max-width:400px){.qr{grid-template-columns:minmax(0,1fr) 66px 66px}.it{gap:8px;padding-inline:8px}.qt output{min-width:44px}}
 </style>
 <section class="view" id="v-stock" hidden>
-  <div class="vh"><h2>מלאי ביתי</h2><div class="row" style="margin:0"><button class="btn g" type="button" data-act="quick">מוצרים נפוצים</button><button class="btn" type="button" data-act="newItem">מוצר חדש +</button></div></div>
+  <div class="vh"><h2 id="stockT">מלאי ביתי</h2><div class="row" style="margin:0"><button class="btn g" type="button" data-act="quick">מוצרים נפוצים</button><button class="btn" type="button" data-act="newItem">מוצר חדש +</button></div></div>
+  <a class="back" id="stockBack" href="#stock" hidden>→ כל המיקומים</a>
+  <nav class="locs" id="locTiles" aria-label="מיקומי מלאי"></nav>
   <div class="tools"><input type="search" id="q" placeholder="חיפוש במזווה" aria-label="חיפוש מוצר"><label class="sw"><input type="checkbox" id="autoAdd" checked>להוסיף לרשימת הקניות אוטומטית כשמוצר מגיע למינימום</label></div>
   <div class="alerts" id="sAlerts" hidden></div>
   <form class="qs" id="quickForm" hidden>
-    <h3>הזנת מלאי ראשוני</h3>
+    <h3 id="quickT">הזנת מלאי ראשוני</h3>
     <p class="m" style="margin:4px 0 10px">סמנו מה יש בבית, כמה יש ומה המלאי המינימלי. כל דבר אפשר לשנות אחר כך.</p>
     <div class="qr qh m"><span>מוצר</span><span>יש בבית</span><span>מינימום</span></div>
     <div id="quickRows"></div>
@@ -222,7 +239,7 @@ dialog h3{font-size:24px}
 <dialog id="dItem"><form id="fItem">
   <h3 id="dItemT">מוצר חדש</h3>
   <label class="fl">שם המוצר<input id="iName" required maxlength="50"></label>
-  <div class="f2"><label class="fl">קטגוריה<select id="iCat"></select></label><label class="fl">יחידה<select id="iUnit"></select></label></div>
+  <div class="f2"><label class="fl">מיקום<select id="iCat"></select></label><label class="fl">יחידה<select id="iUnit"></select></label></div>
   <div class="f2"><label class="fl">כמות במלאי<input id="iQty" type="number" inputmode="decimal" min="0" step="1" required></label><label class="fl">מלאי מינימלי (סף התראה)<input id="iMin" type="number" inputmode="decimal" min="0" step="1" required></label></div>
   <label class="fl">למלא עד (לא חובה: כמה צריך להיות בבית אחרי קנייה)<input id="iTarget" type="number" inputmode="decimal" min="0" step="1"></label>
   <div class="row"><button class="btn" type="submit">שמירה</button><button class="btn g" type="button" data-act="close">ביטול</button><button class="btn x" type="button" id="iDel" data-act="delItem">מחיקה</button></div>
@@ -271,8 +288,11 @@ dialog h3{font-size:24px}
 {
 const FAM=[{n:'אבא',c:'#2b5ea7'},{n:'אמא',c:'#b8326f'},{n:'ליעד',c:'#4b661c'},{n:'אורי',c:'#c4631a'},{n:'הדר',c:'#6d48b5'}];
 const UNITS=['יח׳','אריזות'];
-const CATS=['אורז ודגנים','פסטה ואטריות','קטניות','קמח ואפייה','שימורים','תבלינים ורטבים','שמן וחומץ','קפה ותה','חטיפים ושתייה','ניקיון ונייר','אחר'];
-const PRESETS=[['אורז','אורז ודגנים','אריזות',1],['פסטה','פסטה ואטריות','אריזות',2],['פתיתים','פסטה ואטריות','אריזות',1],['קוסקוס','אורז ודגנים','אריזות',1],['עדשים','קטניות','אריזות',1],['חומוס יבש','קטניות','אריזות',1],['קמח (שקיות)','קמח ואפייה','יח׳',1],['סוכר','קמח ואפייה','יח׳',1],['מלח','תבלינים ורטבים','אריזות',1],['רסק עגבניות','שימורים','יח׳',2],['טונה','שימורים','יח׳',4],['תירס','שימורים','יח׳',2],['שמן קנולה (בקבוקים)','שמן וחומץ','יח׳',1],['שמן זית','שמן וחומץ','יח׳',1],['קפה','קפה ותה','אריזות',1],['תה','קפה ותה','אריזות',1],['נייר טואלט','ניקיון ונייר','אריזות',1],['נוזל כלים','ניקיון ונייר','יח׳',1]];
+const LOCS=[{k:'fridge',n:'מקרר'},{k:'small',n:'חדר קטן'},{k:'kitchen',n:'ארונות מטבח'},{k:'laundry',n:'חדר כביסה'}],LN=LOCS.map(l=>l.n);
+const locOf=it=>LN.includes(it.cat)?it.cat:(it.cat==='ניקיון ונייר'?'חדר כביסה':'ארונות מטבח');
+const locName=k=>(LOCS.find(l=>l.k===k)||{}).n||'';
+let stockLoc='',quickFor=null;
+const PRESETS=[['חלב','מקרר','יח׳',2],['ביצים','מקרר','אריזות',1],['גבינה צהובה','מקרר','אריזות',1],['קוטג׳','מקרר','יח׳',2],['גבינה לבנה','מקרר','יח׳',1],['יוגורט','מקרר','יח׳',4],['חמאה','מקרר','יח׳',1],['אורז','ארונות מטבח','אריזות',1],['פסטה','ארונות מטבח','אריזות',2],['פתיתים','ארונות מטבח','אריזות',1],['קוסקוס','ארונות מטבח','אריזות',1],['עדשים','ארונות מטבח','אריזות',1],['חומוס יבש','ארונות מטבח','אריזות',1],['קמח (שקיות)','ארונות מטבח','יח׳',1],['סוכר','ארונות מטבח','יח׳',1],['מלח','ארונות מטבח','אריזות',1],['רסק עגבניות','ארונות מטבח','יח׳',2],['טונה','ארונות מטבח','יח׳',4],['תירס','ארונות מטבח','יח׳',2],['שמן קנולה (בקבוקים)','ארונות מטבח','יח׳',1],['שמן זית','ארונות מטבח','יח׳',1],['קפה','ארונות מטבח','אריזות',1],['תה','ארונות מטבח','אריזות',1],['נוזל כלים','ארונות מטבח','יח׳',1],['נייר טואלט','חדר קטן','אריזות',1],['מגבות נייר','חדר קטן','אריזות',1],['מים מינרליים (שישיות)','חדר קטן','אריזות',2],['שקיות זבל','חדר קטן','אריזות',1],['ג׳ל כביסה','חדר כביסה','יח׳',1],['מרכך כביסה','חדר כביסה','יח׳',1],['אקונומיקה','חדר כביסה','יח׳',1],['תרסיס ניקוי','חדר כביסה','יח׳',1]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.round((+n||0)*100)/100, fmt=n=>String(rnd(n));
@@ -386,7 +406,7 @@ function renderHome(){const open=S.shop.filter(s=>!s.done),done=S.shop.length-op
   $('hShopS').textContent=done?`ועוד ${done} כבר בעגלה`:open.length?'מוכנים לסופר':'הרשימה ריקה';
   $('hLowN').textContent=low.length;$('hStock').classList.toggle('low',low.length>0);
   $('hStockS').textContent=S.items.length?`מתוך ${S.items.length} מוצרים במזווה`:'עוד לא הוזן מלאי';
-  alerts('hAlerts',low);alerts('sAlerts',low);
+  alerts('hAlerts',low);alerts('sAlerts',stockLoc?[]:low);
   $('logFilter').innerHTML=[''].concat(FAM.map(f=>f.n)).map(n=>`<button type="button" class="chip" data-act="logf" data-n="${esc(n)}" aria-pressed="${logF===n}">${n?av(n,'sm')+esc(n):'&nbsp;&nbsp;כולם'}</button>`).join('');
   const L=S.log.filter(e=>!logF||e.by===logF).slice(0,40);
   $('log').innerHTML=L.length?L.map(e=>`<li>${av(e.by)}<span><b>${esc(e.by)}</b> · ${esc(e.text)}</span><time>${ago(+e.t)}</time></li>`).join(''):`<li class="empty">${logF?'אין עדיין פעולות של '+esc(logF):'עוד אין פעילות. כל הוספה, צריכה או קנייה תופיע כאן עם שם מי שביצע אותה.'}</li>`}
@@ -401,24 +421,42 @@ function jar(it){const q=qtyOf(it),m=rnd(it.min),cap=Math.max(rnd(it.target),m*2
   return `<svg class="jar" viewBox="0 0 36 46" aria-hidden="true"><rect x="10" y="2" width="16" height="6" rx="2" fill="var(--ink)" opacity=".8"/><rect x="4.5" y="8" width="27" height="36" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1.5"/>${h>0?`<rect x="7" y="${(41-h).toFixed(1)}" width="22" height="${h.toFixed(1)}" rx="${Math.min(5,h/2).toFixed(1)}" fill="${c}"/>`:''}<line x1="6" x2="30" y1="${my.toFixed(1)}" y2="${my.toFixed(1)}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="2 2"/><rect x="9" y="12" width="3" height="24" rx="1.5" fill="#fff" opacity=".45"/></svg>`}
 function row(it){const q=qtyOf(it),low=q<=rnd(it.min);
   return `<li class="it${low?' low':''}" data-id="${esc(it.id)}">${jar(it)}<div class="ib" data-act="editItem" role="button" tabindex="0"><b>${esc(it.name)}</b><span class="m">${low?`<span class="w">${q<=0?'נגמר':'מלאי נמוך'}</span> · `:''}מינימום ${fmt(it.min)}${it.by?` · ${esc(it.by)} ${ago(+it.at)}`:''}</span></div><div class="qt"><button type="button" data-act="inc" aria-label="הוספתי ${esc(it.name)}">+</button><output>${fmt(q)}<small>${esc(U(q,it.unit))}</small></output><button type="button" data-act="dec" aria-label="צרכתי ${esc(it.name)}">−</button></div></li>`}
-function renderQuick(){const have=new Set(S.items.map(i=>i.name));
-  $('quickRows').innerHTML=PRESETS.map((p,i)=>have.has(p[0])?'':`<div class="qr" data-i="${i}"><label><input type="checkbox">${esc(p[0])} <span class="m">${esc(p[2])}</span></label><input type="number" inputmode="decimal" min="0" step="1" placeholder="כמה?" aria-label="כמה ${esc(p[0])} יש בבית" data-k="q"><input type="number" inputmode="decimal" min="0" step="1" value="${p[3]}" aria-label="מינימום ${esc(p[0])}" data-k="m"></div>`).join('')||'<p class="m">כל המוצרים הנפוצים כבר במזווה.</p>'}
-function renderStock(){const q=$('q').value.trim(),list=S.items.filter(it=>!q||String(it.name).includes(q)),by={};
-  for(const it of list){const c=it.cat||'אחר';(by[c]||(by[c]=[])).push(it)}
-  const ci=c=>{const i=CATS.indexOf(c);return i<0?99:i};
-  $('stockList').innerHTML=!S.items.length?(loaded?'<p class="empty">המזווה ריק. בחרו מוצרים נפוצים להזנה מהירה של המלאי הראשוני, או הוסיפו מוצר חדש.</p>':'<p class="empty">טוען את המזווה…</p>'):!list.length?`<p class="empty">לא נמצא מוצר בשם "${esc(q)}".</p>`:
-    Object.keys(by).sort((a,b)=>ci(a)-ci(b)).map(c=>`<h3 class="cat">${esc(c)}</h3><ul class="il">${by[c].sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')).map(row).join('')}</ul>`).join('');
-  $('autoAdd').checked=S.cfg.autoAdd!==false;
-  const show=quick===null?loaded&&!S.items.length:quick;if(show&&!$('quickRows').children.length)renderQuick();$('quickForm').hidden=!show}
+const LOCICON={fridge:'<path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM6 10h12M9 6v2M9 13v3"/>',
+  small:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14.5 12.5h.01"/>',
+  kitchen:'<path d="M4 4h16v16H4zM12 4v16M9.5 10v3M14.5 10v3"/>',
+  laundry:'<path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM4 8h16M7 5.5h.01M10 5.5h.01"/><circle cx="12" cy="14" r="4"/>',
+  all:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'};
+function tiles(){const mini=!!stockLoc;
+  return [...LOCS,{k:'all',n:'כולל'}].map(l=>{const L=l.k==='all'?S.items:S.items.filter(it=>locOf(it)===l.n),n=L.length,low=L.filter(isLow).length,cur=stockLoc===l.k;
+    return `<a class="lt${l.k==='all'?' all':''}${cur?' on':''}" href="#stock-${l.k}"${cur?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LOCICON[l.k]}</svg><b>מלאי ${l.n}</b>${mini?(low?`<i aria-label="${low} במלאי נמוך">${low}</i>`:''):`<span>${n>1?n+' מוצרים':n?'מוצר אחד':'עוד אין מוצרים'}</span>${low?`<span class="lw">${low} במלאי נמוך</span>`:n?'<span class="ok">הכול במלאי</span>':''}`}</a>`}).join('')}
+function renderQuick(){quickFor=stockLoc;const have=new Set(S.items.map(i=>i.name)),L=locName(stockLoc);
+  const one=(p,i)=>have.has(p[0])?'':`<div class="qr" data-i="${i}"><label><input type="checkbox">${esc(p[0])} <span class="m">${esc(p[2])}</span></label><input type="number" inputmode="decimal" min="0" step="1" placeholder="כמה?" aria-label="כמה ${esc(p[0])} יש בבית" data-k="q"><input type="number" inputmode="decimal" min="0" step="1" value="${p[3]}" aria-label="מינימום ${esc(p[0])}" data-k="m"></div>`;
+  const html=(L?[L]:LN).map(n=>{const r=PRESETS.map((p,i)=>p[1]===n?one(p,i):'').join('');return r?(L?'':`<h4 class="qg">${esc(n)}</h4>`)+r:''}).join('');
+  $('quickT').textContent=L?`מוצרים נפוצים ב${L}`:'הזנת מלאי ראשוני';
+  $('quickRows').innerHTML=html||'<p class="m">כל המוצרים הנפוצים כבר במזווה.</p>'}
+function renderStock(){const L=locName(stockLoc),over=!stockLoc,q=$('q').value.trim(),byName=(a,b)=>String(a.name).localeCompare(String(b.name),'he');
+  $('stockT').textContent=over?'מלאי ביתי':stockLoc==='all'?'מלאי כולל':'מלאי '+L;$('stockBack').hidden=over;
+  const T=$('locTiles');T.classList.toggle('mini',!over);T.innerHTML=tiles();
+  $('q').placeholder=L?`חיפוש ב${L}`:'חיפוש בכל המזווה';
+  const list=S.items.filter(it=>(!L||locOf(it)===L)&&(!q||String(it.name).includes(q)));let html='';
+  if(!S.items.length)html=loaded?'<p class="empty">המזווה ריק. בחרו מוצרים נפוצים להזנה מהירה של המלאי הראשוני, או הוסיפו מוצר חדש.</p>':'<p class="empty">טוען את המזווה…</p>';
+  else if(over&&!q)html='';
+  else if(!list.length)html=q?`<p class="empty">לא נמצא מוצר בשם "${esc(q)}".</p>`:`<p class="empty">עוד אין מוצרים ב${esc(L)}. אפשר להוסיף מוצר חדש או לבחור מתוך המוצרים הנפוצים.</p>`;
+  else if(L)html=`<ul class="il">${list.sort(byName).map(row).join('')}</ul>`;
+  else{const by={};for(const it of list){const n=locOf(it);(by[n]||(by[n]=[])).push(it)}html=LN.filter(n=>by[n]).map(n=>`<h3 class="cat">${esc(n)}</h3><ul class="il">${by[n].sort(byName).map(row).join('')}</ul>`).join('')}
+  $('stockList').innerHTML=html;$('autoAdd').checked=S.cfg.autoAdd!==false;
+  const show=quick===null?loaded&&!S.items.length:quick;if(show&&quickFor!==stockLoc)renderQuick();$('quickForm').hidden=!show}
 function renderNav(){const o=S.shop.filter(s=>!s.done).length,l=S.items.filter(isLow).length;$('bShop').textContent=o;$('bShop').hidden=!o;$('bStock').textContent=l;$('bStock').hidden=!l}
 function render(){renderWho();renderHome();renderShop();renderStock();renderNav()}
-function route(){const h=location.hash.slice(1),v=['home','shop','stock'].includes(h)?h:'home';
-  for(const k of ['home','shop','stock']){$('v-'+k).hidden=k!==v;const a=document.querySelector(`.tabs a[href="#${k}"]`);k===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1),[v0,sub='']=h.split('-'),v=['home','shop','stock'].includes(v0)?v0:'home';
+  for(const k of ['home','shop','stock']){$('v-'+k).hidden=k!==v;const a=document.querySelector(`.tabs a[href="#${k}"]`);k===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+  if(v==='stock'){const nl=sub==='all'||LOCS.some(l=>l.k===sub)?sub:'';if(nl!==stockLoc){stockLoc=nl;quick=null;$('q').value=''}renderStock();renderHome()}
+  window.scrollTo(0,0)}
 
 /* ---------- dialogs ---------- */
 function need(){if(me)return true;picking=true;renderWho();return false}
 function openItem(id){const it=id&&S.items.find(x=>x.id===id);editId=it?it.id:null;$('dItemT').textContent=it?'עריכת מוצר':'מוצר חדש';
-  $('iName').value=it?it.name:'';$('iCat').value=it&&CATS.includes(it.cat)?it.cat:'אחר';$('iUnit').value=it&&UNITS.includes(it.unit)?it.unit:UNITS[0];
+  $('iName').value=it?it.name:'';$('iCat').value=it?locOf(it):(locName(stockLoc)||'ארונות מטבח');$('iUnit').value=it&&UNITS.includes(it.unit)?it.unit:UNITS[0];
   $('iQty').value=it?fmt(qtyOf(it)):'';$('iMin').value=it?fmt(it.min):'1';$('iTarget').value=it&&rnd(it.target)>0?fmt(it.target):'';
   const d=$('iDel');d.hidden=!it;d.textContent='מחיקה';delete d.dataset.arm;$('dItem').showModal()}
 function shPrev(){$('shImgP').hidden=!shImg;if(shImg)$('shImgP').src=shImg;$('shImgX').hidden=!shImg;$('shImgT').textContent=shImg?'החלפת תמונה':'הוספת תמונה'}
@@ -428,7 +466,7 @@ function arm(b){if(b.dataset.arm)return true;b.dataset.arm=1;b.textContent='לח
 
 /* ---------- events ---------- */
 for(const s of ['sUnit','iUnit','shUnit'])$(s).innerHTML=UNITS.map(u=>`<option>${u}</option>`).join('');
-$('iCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+$('iCat').innerHTML=LN.map(c=>`<option>${c}</option>`).join('');
 $('fam').innerHTML=FAM.map(f=>`<button type="button" data-act="pick" data-n="${f.n}">${av(f.n)}${f.n}</button>`).join('');
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,li=t.closest('[data-id]'),id=li&&li.dataset.id;
   if(a==='share')openShare();
@@ -458,7 +496,7 @@ $('quickForm').addEventListener('submit',async e=>{e.preventDefault();if(!need()
     if(!await safe(put('items',id,v)))break;added.push({id,...v})}
   if(!added.length)return;log('init',`הזנת מלאי ראשוני: ${added.length} מוצרים`);
   let n=0;for(const it of added)if(await lowCheck(it,false,true))n++;
-  quick=false;$('quickRows').innerHTML='';renderStock();toast(`${added.length} מוצרים נוספו למזווה${n?` · ${n} חסרים נוספו לרשימת הקניות`:''}`)});
+  quick=false;quickFor=null;$('quickRows').innerHTML='';renderStock();toast(`${added.length} מוצרים נוספו למזווה${n?` · ${n} חסרים נוספו לרשימת הקניות`:''}`)});
 $('fItem').addEventListener('submit',async e=>{e.preventDefault();if(!need())return;const name=$('iName').value.trim().slice(0,50);if(!name)return;
   const old=editId&&S.items.find(x=>x.id===editId);if(S.items.some(x=>x.name===name&&x.id!==editId)){toast('כבר יש במזווה מוצר בשם הזה','warn');return}
   const v={name,cat:$('iCat').value,unit:$('iUnit').value,qty:Math.max(0,rnd($('iQty').value)),min:Math.max(0,rnd($('iMin').value)),target:Math.max(0,rnd($('iTarget').value)),by:who(),at:Date.now()};
