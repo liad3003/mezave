@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4b400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="המזווה">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>המזווה של הבית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly household tool, fast with one thumb in the supermarket aisle
+   IDEA: a pantry shelf of labelled jars; every product is a jar whose fill shows what is left
+   PICTURE: the working lists themselves, each product with a drawn jar gauge and a dashed minimum line
+   COLOUR and TYPE: saffron band, olive for "enough", tomato for "low"; Secular One titles, Rubik body
+   LAYOUT: one column app, saffron header, three views switched by bottom tabs, same stack at every width */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16140f);--ink:light-dark(#1e1b13,#f3eee2);--mut:light-dark(#6b6556,#a8a192);--card:light-dark(#f4f2ec,#221f18);--line:light-dark(#e2ddd0,#35312666);--sun:#f4b400;--sunk:#1e1b13;--ol:light-dark(#4b661c,#a6c464);--tom:light-dark(#cf3420,#ff7a66);--tomb:light-dark(#fdebe6,#3a1d17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Noto Sans Hebrew",Arial,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:820px;margin-inline:auto;padding-inline:max(4vw,14px)}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:500;white-space:nowrap}
+.btn.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.m{color:var(--mut);font-size:14px}.empty{color:var(--mut);padding:14px 0;list-style:none}
+input,select{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;width:100%}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:700;font-size:15px;flex:none}.av.sm{width:22px;height:22px;font-size:12px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sun);color:var(--sunk)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:14px}
+.top h1{font-size:clamp(24px,5vw,32px);flex:1}
+.logo{width:32px;height:40px;flex:none}
+.whob{display:flex;align-items:center;gap:8px;min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.6);color:var(--sunk);padding:4px;padding-inline-end:14px;font-weight:500}
+.shb{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.6);color:var(--sunk);display:grid;place-items:center;flex:none}.shb svg{width:22px;height:22px}
+.status{background:var(--tomb);font-size:14px;padding:9px 0}
+@media(max-width:440px){#whoName{display:none}.whob{padding-inline-end:4px}.top .wrap{gap:8px}}
+</style>
+<header class="top"><div class="wrap">
+<svg class="logo" viewBox="0 0 36 46" aria-hidden="true"><rect x="10" y="2" width="16" height="7" rx="2" fill="#1e1b13"/><rect x="4" y="9" width="28" height="35" rx="8" fill="#fff" stroke="#1e1b13" stroke-width="2"/><rect x="7" y="23" width="22" height="18" rx="5" fill="#4b661c"/><rect x="9" y="13" width="3" height="22" rx="1.5" fill="#fff" opacity=".7"/></svg>
+<h1>המזווה של הבית</h1>
+<button class="shb" id="shareBtn" type="button" data-act="share" aria-label="הזמנת בני הבית" title="הזמנת בני הבית"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M19 8v6M16 11h6"/></svg></button>
+<button class="whob" id="whoBtn" type="button" data-act="who" aria-label="החלפת בן בית"><span class="av" id="whoAv">?</span><span id="whoName">מי אני?</span></button>
+</div></header>
+<div class="status" id="status" hidden><div class="wrap" id="statusT"></div></div>
+
+<style>
+.view{padding-block:22px}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.vh h2,.hello h2{font-size:clamp(28px,6vw,40px)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:18px 20px}
+.tile{display:block;text-decoration:none;border-radius:20px;padding:18px;min-height:150px;position:relative;overflow:hidden}
+.tile>*{position:relative}
+.tile svg{position:absolute;inset-inline-end:-12px;bottom:-14px;width:110px;height:110px;opacity:.18}
+.t-shop{background:var(--ink);color:var(--bg)}
+.t-stock{background:#4b661c;color:#fff}.t-stock.low{background:#cf3420}
+.tile b{display:block;font:400 clamp(44px,11vw,64px)/1 "Secular One",sans-serif}
+.tile span{display:block;font-weight:500;margin-top:6px}
+.tile small{display:block;opacity:.85;font-size:14px}
+.alerts{border-radius:18px;background:var(--tomb);padding:14px 16px;margin-bottom:20px}
+.alerts h3{font-size:20px;color:var(--tom)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:34px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;background:var(--bg);border:1.5px solid var(--line);font-size:14px}
+button.chip{min-height:40px;padding-inline:6px 12px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sec{font-size:22px;margin-top:6px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.log li.empty{display:block;border:0}
+.log time{font-size:13px;color:var(--mut);white-space:nowrap}
+@media(max-width:420px){.tiles{gap:10px}.tile{padding:14px;min-height:132px}}
+</style>
+<main class="wrap">
+<section class="view" id="v-home">
+  <div class="hello"><h2 id="hello">שלום</h2><p class="m" id="helloSub" style="margin:4px 0 0">הקניות והמלאי של כל המשפחה, במקום אחד</p></div>
+  <div class="tiles">
+    <a class="tile t-shop" href="#shop"><b id="hShopN">0</b><span>ברשימת הקניות</span><small id="hShopS"></small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h2l2.4 11h11l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg></a>
+    <a class="tile t-stock" id="hStock" href="#stock"><b id="hLowN">0</b><span>מוצרים במלאי נמוך</span><small id="hStockS"></small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2.5h8v3H8zM6 5.5h12a1 1 0 0 1 1 1v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a1 1 0 0 1 1-1z"/><path d="M5 13h14"/></svg></a>
+  </div>
+  <div class="alerts" id="hAlerts" hidden></div>
+  <h3 class="sec">פעילות אחרונה</h3>
+  <div class="chips" id="logFilter"></div>
+  <ol class="log" id="log"></ol>
+</section>
+
+<style>
+.add{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px;margin-bottom:18px}
+.add .r{display:grid;grid-template-columns:86px 104px minmax(0,1fr) auto;gap:8px}
+.cam{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1.5px dashed var(--mut);border-radius:12px;padding:0 12px;cursor:pointer;font-size:15px;white-space:nowrap}
+.cam svg{width:20px;height:20px;flex:none}
+.prev{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.prev img{width:60px;height:60px;object-fit:cover;border-radius:10px}
+.sl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.si{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:8px;padding-inline-end:14px}
+.chk{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);background:var(--bg);position:relative;flex:none}
+.chk::after{content:"";position:absolute;left:12px;top:12px;width:16px;height:9px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg);opacity:0}
+.done .chk{background:#4b661c;border-color:#4b661c}.done .chk::after{opacity:1}
+.th{width:52px;height:52px;border-radius:10px;object-fit:cover;cursor:zoom-in;flex:none}
+.sb{flex:1;cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.sb b{font-size:18px;font-weight:500;line-height:1.3}
+.done .sb b{text-decoration:line-through;color:var(--mut)}.done{opacity:.85}
+.tag{display:inline-block;font-size:12px;font-weight:500;background:var(--sun);color:var(--sunk);border-radius:6px;padding:0 6px;margin-inline-start:8px;vertical-align:middle}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 10px;flex-wrap:wrap}
+.dh h3{font-size:22px}
+@media(max-width:560px){.add .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add .r .btn{grid-column:1/-1}.add .r .cam{grid-column:1/-1}}
+</style>
+<section class="view" id="v-shop" hidden>
+  <div class="vh"><h2>רשימת קניות</h2><span class="m" id="shopSum"></span></div>
+  <form class="add" id="addShop" autocomplete="off">
+    <input id="sName" list="invNames" placeholder="מה צריך לקנות?" aria-label="שם הפריט" required maxlength="60">
+    <div class="r">
+      <input id="sQty" type="number" inputmode="decimal" min="0" step="1" value="1" aria-label="כמות">
+      <select id="sUnit" aria-label="יחידה"></select>
+      <label class="cam"><input type="file" id="sImg" accept="image/*" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="sImgT">צילום או תמונה</span></label>
+      <button class="btn" type="submit">הוספה לרשימה</button>
+    </div>
+    <div class="prev" id="sPrev" hidden><img id="sPrevImg" alt="תמונת הפריט"><button type="button" class="btn g" id="sImgX">הסרת התמונה</button></div>
+  </form>
+  <ul class="sl" id="shopList"></ul>
+  <div id="doneBox" hidden>
+    <div class="dh"><h3>בעגלה <span class="m" id="doneN"></span></h3><button class="btn g" type="button" data-act="clearDone">ניקוי מה שנקנה</button></div>
+    <ul class="sl" id="doneList"></ul>
+  </div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tools input[type=search]{flex:1 1 220px;width:auto}
+.sw{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;min-height:44px;flex:1 1 260px}
+.sw input,.qr input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:#4b661c}
+.cat{font-size:19px;margin:22px 0 8px;color:var(--mut)}
+.il{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.it{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:8px 12px}
+.it.low{background:var(--tomb)}
+.jar{width:34px;height:44px;flex:none}
+.ib{flex:1;cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.ib b{font-size:17px;font-weight:500;line-height:1.3}
+.low .ib .w{color:var(--tom);font-weight:500}
+.qt{display:flex;align-items:center;gap:4px;flex:none}
+.qt button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
+.qt output{min-width:54px;text-align:center;font-weight:700;font-size:18px;line-height:1.1;white-space:nowrap}
+.qt small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.low .qt output{color:var(--tom)}
+.qs{background:var(--card);border-radius:18px;padding:16px;margin-bottom:16px}
+.qs h3{font-size:22px}
+.qr{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.qr label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.qh{font-size:13px;border:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:400px){.qr{grid-template-columns:minmax(0,1fr) 66px 66px}.it{gap:8px;padding-inline:8px}.qt output{min-width:44px}}
+</style>
+<section class="view" id="v-stock" hidden>
+  <div class="vh"><h2>מלאי ביתי</h2><div class="row" style="margin:0"><button class="btn g" type="button" data-act="quick">מוצרים נפוצים</button><button class="btn" type="button" data-act="newItem">מוצר חדש +</button></div></div>
+  <div class="tools"><input type="search" id="q" placeholder="חיפוש במזווה" aria-label="חיפוש מוצר"><label class="sw"><input type="checkbox" id="autoAdd" checked>להוסיף לרשימת הקניות אוטומטית כשמוצר מגיע למינימום</label></div>
+  <div class="alerts" id="sAlerts" hidden></div>
+  <form class="qs" id="quickForm" hidden>
+    <h3>הזנת מלאי ראשוני</h3>
+    <p class="m" style="margin:4px 0 10px">סמנו מה יש בבית, כמה יש ומה המלאי המינימלי. כל דבר אפשר לשנות אחר כך.</p>
+    <div class="qr qh m"><span>מוצר</span><span>יש בבית</span><span>מינימום</span></div>
+    <div id="quickRows"></div>
+    <div class="row"><button class="btn" type="submit">הוספת המסומנים למזווה</button><button class="btn g" type="button" data-act="quickClose">סגירה</button></div>
+  </form>
+  <div id="stockList"></div>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;inset-inline:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:5}
+.tabs .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;text-decoration:none;color:var(--mut);font-size:13px;font-weight:500;position:relative;min-height:58px}
+.tabs a[aria-current=page]{color:var(--ink)}
+.tabs a[aria-current=page] svg{stroke-width:2.4}
+.tabs svg{width:24px;height:24px}
+.bd{position:absolute;top:4px;inset-inline-start:calc(50% + 6px);background:var(--tom);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;text-align:center}
+.bd.n{background:var(--ink);color:var(--bg)}
+</style>
+<nav class="tabs" aria-label="ניווט ראשי"><div class="wrap">
+  <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>בית</a>
+  <a href="#shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>קניות<span class="bd n" id="bShop" hidden></span></a>
+  <a href="#stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 2.5h8v3H8zM6 5.5h12a1 1 0 0 1 1 1v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a1 1 0 0 1 1-1z"/><path d="M5 13h14"/></svg>מלאי<span class="bd" id="bStock" hidden></span></a>
+</div></nav>
+
+<style>
+.pick{position:fixed;inset:0;background:var(--sun);color:var(--sunk);z-index:20;display:grid;place-items:center;padding:24px;overflow:auto}
+.pick h2{font-size:clamp(30px,7vw,48px);text-align:center}
+.pick p{text-align:center;margin:8px 0 22px}
+.fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:12px;max-width:640px;width:100%;margin-inline:auto}
+.fam button{display:flex;flex-direction:column;align-items:center;gap:10px;border:0;border-radius:20px;background:rgba(255,255,255,.72);padding:18px 8px;font-size:19px;font-weight:500;color:var(--sunk)}
+.fam .av{width:64px;height:64px;font-size:26px}
+.pick .btn.g{display:block;margin:18px auto 0;color:var(--sunk);border-color:rgba(0,0,0,.25)}
+dialog{border:0;border-radius:20px;padding:0;width:min(460px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(20,16,8,.55)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h3{font-size:24px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fl{display:grid;gap:4px;font-size:14px;color:var(--mut)}.fl input,.fl select{color:var(--ink)}
+.btn.x{background:#cf3420;color:#fff;margin-inline-start:auto}
+.toast{position:fixed;inset-inline:12px;bottom:78px;margin-inline:auto;max-width:520px;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;z-index:30;transform:translateY(16px);opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}.toast.warn{background:#cf3420;color:#fff}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.86);display:grid;place-items:center;z-index:40;padding:16px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:88vh;border-radius:12px}
+</style>
+<div class="pick" id="picker" hidden><div>
+  <h2>מי משתמש עכשיו?</h2>
+  <p>כל פעולה באפליקציה תירשם על שם בן הבית שנבחר</p>
+  <div class="fam" id="fam"></div>
+  <button class="btn g" type="button" id="pickX" data-act="pickX" hidden>ביטול</button>
+</div></div>
+
+<dialog id="dItem"><form id="fItem">
+  <h3 id="dItemT">מוצר חדש</h3>
+  <label class="fl">שם המוצר<input id="iName" required maxlength="50"></label>
+  <div class="f2"><label class="fl">קטגוריה<select id="iCat"></select></label><label class="fl">יחידה<select id="iUnit"></select></label></div>
+  <div class="f2"><label class="fl">כמות במלאי<input id="iQty" type="number" inputmode="decimal" min="0" step="1" required></label><label class="fl">מלאי מינימלי (סף התראה)<input id="iMin" type="number" inputmode="decimal" min="0" step="1" required></label></div>
+  <label class="fl">למלא עד (לא חובה: כמה צריך להיות בבית אחרי קנייה)<input id="iTarget" type="number" inputmode="decimal" min="0" step="1"></label>
+  <div class="row"><button class="btn" type="submit">שמירה</button><button class="btn g" type="button" data-act="close">ביטול</button><button class="btn x" type="button" id="iDel" data-act="delItem">מחיקה</button></div>
+</form></dialog>
+
+<dialog id="dShop"><form id="fShop">
+  <h3>עריכת פריט</h3>
+  <label class="fl">פריט<input id="shName" required maxlength="60"></label>
+  <div class="f2"><label class="fl">כמות<input id="shQty" type="number" inputmode="decimal" min="0" step="1"></label><label class="fl">יחידה<select id="shUnit"></select></label></div>
+  <div class="prev"><img id="shImgP" alt="תמונת הפריט" hidden><label class="cam"><input type="file" id="shImg" accept="image/*" hidden><span id="shImgT">הוספת תמונה</span></label><button type="button" class="btn g" id="shImgX" hidden>הסרה</button></div>
+  <div class="row"><button class="btn" type="submit">שמירה</button><button class="btn g" type="button" data-act="close">ביטול</button><button class="btn x" type="button" id="shDel" data-act="delShop">מחיקה</button></div>
+</form></dialog>
+
+<style>
+.setup{max-width:520px;margin-inline:auto;text-align:center;display:grid;gap:14px}
+.setup .logo{width:64px;height:80px;margin-inline:auto}
+.setup .btn{min-height:52px;font-size:18px}
+.join{display:grid;gap:8px;text-align:start;background:rgba(255,255,255,.72);border-radius:18px;padding:14px}
+.join label{font-weight:500}.join input{background:#fff;color:#1e1b13;border-color:rgba(0,0,0,.2)}
+.join .btn.g{color:var(--sunk);border-color:rgba(0,0,0,.25)}
+#shareUrl{direction:ltr;font-size:14px}
+</style>
+<div class="pick" id="setup" hidden><div class="setup">
+  <svg class="logo" viewBox="0 0 36 46" aria-hidden="true"><rect x="10" y="2" width="16" height="7" rx="2" fill="#1e1b13"/><rect x="4" y="9" width="28" height="35" rx="8" fill="#fff" stroke="#1e1b13" stroke-width="2"/><rect x="7" y="23" width="22" height="18" rx="5" fill="#4b661c"/><rect x="9" y="13" width="3" height="22" rx="1.5" fill="#fff" opacity=".7"/></svg>
+  <h2>המזווה של הבית</h2>
+  <p style="margin:0">רשימת קניות ומלאי משותפים לכל בני הבית</p>
+  <button class="btn" type="button" data-act="newFam">יצירת מזווה חדש למשפחה</button>
+  <form class="join" id="fJoin"><label for="joinIn">קיבלתם קישור מבן משפחה? הדביקו אותו כאן</label><input id="joinIn" dir="ltr" placeholder="https://…?f=…" autocomplete="off"><button class="btn g" type="submit">הצטרפות למזווה</button></form>
+</div></div>
+
+<dialog id="dShare"><form id="fShare">
+  <h3>הזמנת בני הבית</h3>
+  <p class="m" style="margin:0" id="shareTxt">שלחו את הקישור לכל בני הבית. מי שפותח אותו מצטרף לאותו מזווה ובוחר את שמו.</p>
+  <input id="shareUrl" readonly aria-label="קישור ההזמנה">
+  <div class="row" style="margin:0"><button type="button" class="btn" data-act="nshare" id="nShare">שיתוף…</button><a class="btn g" id="waLink" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button type="button" class="btn g" data-act="copy">העתקה</button></div>
+  <p class="m" style="margin:0">בטלפון: פותחים את הקישור ובוחרים "הוספה למסך הבית" בתפריט הדפדפן, וכך זה נפתח כמו אפליקציה.</p>
+  <div class="row" style="margin:0"><button class="btn g" type="button" data-act="close">סגירה</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lb" id="lb" hidden><img id="lbImg" alt=""></div>
+<datalist id="invNames"></datalist>
+
+<script src="config.js"></script>
+<script>
+{
+const FAM=[{n:'אבא',c:'#2b5ea7'},{n:'אמא',c:'#b8326f'},{n:'ליעד',c:'#4b661c'},{n:'אורי',c:'#c4631a'},{n:'הדר',c:'#6d48b5'}];
+const UNITS=['יח׳','אריזות'];
+const CATS=['אורז ודגנים','פסטה ואטריות','קטניות','קמח ואפייה','שימורים','תבלינים ורטבים','שמן וחומץ','קפה ותה','חטיפים ושתייה','ניקיון ונייר','אחר'];
+const PRESETS=[['אורז','אורז ודגנים','אריזות',1],['פסטה','פסטה ואטריות','אריזות',2],['פתיתים','פסטה ואטריות','אריזות',1],['קוסקוס','אורז ודגנים','אריזות',1],['עדשים','קטניות','אריזות',1],['חומוס יבש','קטניות','אריזות',1],['קמח (שקיות)','קמח ואפייה','יח׳',1],['סוכר','קמח ואפייה','יח׳',1],['מלח','תבלינים ורטבים','אריזות',1],['רסק עגבניות','שימורים','יח׳',2],['טונה','שימורים','יח׳',4],['תירס','שימורים','יח׳',2],['שמן קנולה (בקבוקים)','שמן וחומץ','יח׳',1],['שמן זית','שמן וחומץ','יח׳',1],['קפה','קפה ותה','אריזות',1],['תה','קפה ותה','אריזות',1],['נייר טואלט','ניקיון ונייר','אריזות',1],['נוזל כלים','ניקיון ונייר','יח׳',1]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.round((+n||0)*100)/100, fmt=n=>String(rnd(n));
+const step=()=>1;
+const U=(q,u)=>rnd(q)===1&&u==='אריזות'?'אריזה':u;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const okImg=s=>typeof s==='string'&&s.length<350000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';
+const S={items:[],shop:[],log:[],cfg:{autoAdd:true}};
+let ready=false,loaded=false,me=null,picking=false,logF='',quick=null,editId=null,shopId=null,sImg='',shImg='',namesKey='';
+try{me=localStorage.getItem('mezave.who')}catch(e){}
+if(!FAM.some(f=>f.n===me))me=null;
+const who=()=>me||'לא ידוע';
+const col=n=>(FAM.find(f=>f.n===n)||{c:'#8a8473'}).c;
+const av=(n,c='')=>`<span class="av ${c}" style="background:${col(n)}">${esc(String(n||'?')[0])}</span>`;
+function ago(t){const d=(Date.now()-t)/6e4;if(!(d>=1))return 'עכשיו';if(d<60)return `לפני ${Math.round(d)} דק׳`;if(d<1440)return `לפני ${Math.round(d/60)} שע׳`;if(d<2880)return 'אתמול';const a=new Date(t);return `${a.getDate()}/${a.getMonth()+1}`}
+let tt=0;function toast(m,k=''){const t=$('toast');t.textContent=m;t.className='toast on '+k;clearTimeout(tt);tt=setTimeout(()=>t.className='toast',k==='warn'?4800:2600)}
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}};
+
+/* ---------- data layer: Firebase Firestore, or this browser only (demo) when config.js is empty ---------- */
+const CFG=window.MEZAVE_FIREBASE||{},FB=!!CFG.projectId,SDK='https://www.gstatic.com/firebasejs/12.11.0/';
+const famOk=v=>typeof v==='string'&&/^[a-z0-9]{20,40}$/.test(v);
+let fam=null,FS=null;
+{const q=new URLSearchParams(location.search).get('f');if(famOk(q))fam=q;else{try{const v=localStorage.getItem('mezave.family');if(famOk(v))fam=v}catch(e){}}}
+function setFam(v){fam=v;try{localStorage.setItem('mezave.family',v)}catch(e){}history.replaceState(null,'',location.pathname+'?f='+v+location.hash)}
+if(FB&&fam)setFam(fam);
+const newCode=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
+const shareLink=()=>location.origin+location.pathname+'?f='+fam;
+const msgOf=e=>{const c=e&&e.code;return c==='wait'?'רגע, הנתונים עוד נטענים':c==='permission-denied'?'אין הרשאה לשמור. בדקו שחוקי Firestore פורסמו (סעיף 3 במדריך)':c==='resource-exhausted'?'המכסה היומית החינמית נוצלה. אפשר להמשיך מחר':'השמירה נכשלה, נסו שוב בעוד רגע'};
+const dref=(c,id)=>FS.F.doc(FS.fs,'families',fam,c,id);
+function saveDemo(){try{localStorage.setItem('mezave.demo',JSON.stringify({items:S.items,shop:S.shop,log:S.log.slice(0,80),cfg:S.cfg}))}catch(e){toast('האחסון בדפדפן מלא. מחקו תמונות או פריטים ישנים','warn')}}
+function loadDemo(){try{const d=JSON.parse(localStorage.getItem('mezave.demo')||'{}');for(const k of ['items','shop','log'])if(Array.isArray(d[k]))S[k]=d[k];if(d.cfg)S.cfg={autoAdd:true,...d.cfg}}catch(e){}}
+function local(c,id,data,mode){if(c==='cfg'){S.cfg={...S.cfg,...data};return}const a=S[c],i=a.findIndex(x=>x.id===id);
+  if(mode==='del'){if(i>=0)a.splice(i,1);return}if(mode==='patch'){if(i>=0)a[i]={...a[i],...data};return}
+  const v={id,...data};if(i<0)a.unshift(v);else a[i]=v;if(c==='log'){a.sort((x,y)=>(y.t||0)-(x.t||0));a.splice(80)}}
+function remote(f){if(!FS){saveDemo();return}try{f().catch(e=>toast(msgOf(e),'warn'))}catch(e){toast(msgOf(e),'warn')}}
+/* Firestore keeps writes in its offline cache and sends them when the phone is back online, so the app never waits for the network */
+async function put(c,id,data){if(!ready)throw{code:'wait'};local(c,id,data,'put');remote(()=>FS.F.setDoc(dref(c,id),data));render()}
+async function patch(c,id,data){if(!ready)throw{code:'wait'};local(c,id,data,'patch');remote(()=>FS.F.updateDoc(dref(c,id),data));render()}
+async function del(c,id){if(!ready)throw{code:'wait'};local(c,id,null,'del');remote(()=>FS.F.deleteDoc(dref(c,id)));render()}
+async function setCfg(v){if(!ready)throw{code:'wait'};local('cfg',null,v);remote(()=>FS.F.setDoc(dref('config','main'),S.cfg));render()}
+async function safe(p){try{await p;return true}catch(e){toast(msgOf(e),'warn');return false}}
+let logN=0;
+function log(type,text){safe(put('log',uid(),{t:Date.now(),by:who(),type,text}));if(FS&&++logN%15===0)prune()}
+async function prune(){try{const F=FS.F,s=await F.getDocs(F.query(F.collection(FS.fs,'families',fam,'log'),F.orderBy('t','desc'),F.limit(1000)));for(const d of s.docs.slice(400))await F.deleteDoc(d.ref)}catch(e){}}
+function status(k){const t={demo:'מצב הדגמה: הנתונים נשמרים רק בדפדפן הזה. כדי לשתף עם בני הבית מגדירים Firebase לפי המדריך (README).',slow:'הנתונים עדיין לא הגיעו מהשרת. ייתכן שמה שמוצג כאן לא עדכני.',offline:'אין חיבור לאינטרנט. אפשר להמשיך לעבוד, והשינויים יסונכרנו כשהחיבור יחזור.',perm:'אין הרשאה לקרוא את הנתונים. בדקו שחוקי Firestore פורסמו (סעיף 3 במדריך).',err:'לא הצלחתי להתחבר לנתונים המשותפים. בדקו את החיבור ורעננו את הדף.'}[k];$('status').hidden=!t;$('statusT').textContent=t||''}
+const fresh=new Set();let tmr=0;
+const docs=s=>s.docs.map(x=>({id:x.id,...x.data()}));
+function sub(key,ref,fn){FS.F.onSnapshot(ref,s=>{fn(s);if(key==='items')loaded=true;if(!s.metadata.fromCache){fresh.add(key);if(fresh.size>=4){clearTimeout(tmr);if(navigator.onLine)status('')}}render()},e=>{clearTimeout(tmr);status(e&&e.code==='permission-denied'?'perm':'err')})}
+async function connect(){
+  if(!FB){loadDemo();ready=true;loaded=true;status('demo');render();return}
+  if(!fam||FS){render();return}
+  try{const [A,F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore.js')]);
+    const app=A.initializeApp(Object.fromEntries(Object.entries(CFG).filter(([k,v])=>v)));let fs;
+    try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
+    FS={F,fs};ready=true;
+    tmr=setTimeout(()=>status(navigator.onLine?'slow':'offline'),10000);
+    const col=c=>F.collection(fs,'families',fam,c);
+    sub('items',col('items'),s=>S.items=docs(s));
+    sub('shop',col('shop'),s=>S.shop=docs(s));
+    sub('log',F.query(col('log'),F.orderBy('t','desc'),F.limit(80)),s=>S.log=docs(s));
+    sub('cfg',dref('config','main'),s=>S.cfg={autoAdd:true,...(s.exists()?s.data():{})});
+  }catch(e){status(navigator.onLine?'err':'offline')}
+  render()}
+function openShare(){if(!FB){$('shareTxt').textContent='כדי לשתף עם בני הבית צריך קודם לחבר את האפליקציה ל-Firebase לפי המדריך (README). עד אז הנתונים נשמרים רק בדפדפן הזה.';$('shareUrl').hidden=true;$('waLink').hidden=true;$('nShare').hidden=true;$('dShare').querySelector('[data-act=copy]').hidden=true}
+  else{const l=shareLink();$('shareUrl').value=l;$('waLink').href='https://wa.me/?text='+encodeURIComponent('הצטרפו למזווה של הבית: '+l);$('nShare').hidden=!navigator.share}
+  $('dShare').showModal()}
+
+/* ---------- stock logic ---------- */
+const pend={};
+const qtyOf=it=>pend[it.id]?pend[it.id].qty:rnd(it.qty);
+const isLow=it=>qtyOf(it)<=rnd(it.min);
+const openFor=it=>S.shop.some(s=>s.invId===it.id&&!s.done);
+function refillQty(it,q){const m=rnd(it.min),st=step(it.unit),tg=rnd(it.target)>0?rnd(it.target):Math.max(m*2,m+st);return Math.max(st,rnd(tg-q))}
+const shopFor=(it,q)=>put('shop',uid(),{name:it.name,qty:refillQty(it,q),unit:it.unit,invId:it.id,auto:true,done:false,img:null,by:who(),t:Date.now()});
+async function lowCheck(it,wasLow,quiet){const q=rnd(it.qty),m=rnd(it.min);if(q>m||wasLow)return false;
+  let msg=`${it.name} ${q<=0?'נגמר':'הגיע למלאי המינימלי'} (${fmt(q)} ${U(q,it.unit)})`,added=false;
+  if(S.cfg.autoAdd!==false&&!openFor(it)){added=await safe(shopFor(it,q));if(added)msg+=' ונוסף לרשימת הקניות'}
+  if(!quiet){log('alert','התראה: '+msg);toast(msg,'warn');buzz()}
+  return added}
+function bump(id,dir){const it=S.items.find(x=>x.id===id);if(!it)return;const p=pend[id]||(pend[id]={from:rnd(it.qty),qty:rnd(it.qty)});
+  p.qty=Math.max(0,rnd(p.qty+dir*step(it.unit)));clearTimeout(p.t);p.t=setTimeout(()=>flush(id),700);renderStock();renderNav();renderHome()}
+async function flush(id){const p=pend[id];if(!p)return;clearTimeout(p.t);if(p.fly){p.t=setTimeout(()=>flush(id),400);return}
+  const it=S.items.find(x=>x.id===id),target=p.qty,d=rnd(target-p.from);
+  if(!it||!d){delete pend[id];render();return}
+  p.fly=true;const ok=await safe(patch('items',id,{qty:target,by:who(),at:Date.now()}));p.fly=false;
+  if(p.qty!==target&&ok)p.from=target;else delete pend[id];render();if(!ok)return;
+  log(d<0?'use':'add',`${d<0?'צריכה':'הוספה למלאי'}: ${it.name} ${d<0?'−':'+'}${fmt(Math.abs(d))} ${U(Math.abs(d),it.unit)} (נשארו ${fmt(target)})`);
+  await lowCheck({...it,qty:target},p.from<=rnd(it.min)&&d<0?rnd(target-d)<=rnd(it.min):false)}
+async function lowToShop(){if(!need())return;const L=S.items.filter(it=>isLow(it)&&!openFor(it));let n=0;for(const it of L)if(await safe(shopFor(it,qtyOf(it))))n++;
+  if(n){log('list',`הוספת ${n} מוצרים חסרים לרשימת הקניות`);toast(`${n} מוצרים נוספו לרשימת הקניות`)}}
+
+/* ---------- shopping logic ---------- */
+const busy=new Set();
+async function toggleDone(id){const s=S.shop.find(x=>x.id===id);if(!s||busy.has(id))return;busy.add(id);
+  try{const done=!s.done;if(!await safe(patch('shop',id,{done,doneBy:done?who():null,doneAt:done?Date.now():null})))return;
+    let extra='';if(s.invId&&rnd(s.qty)>0&&S.items.some(x=>x.id===s.invId)){if(pend[s.invId])await flush(s.invId);const it=S.items.find(x=>x.id===s.invId);
+      if(it){const nq=Math.max(0,rnd(rnd(it.qty)+(done?1:-1)*rnd(s.qty)));if(await safe(patch('items',it.id,{qty:nq,by:who(),at:Date.now()})))extra=` · המלאי עודכן ל-${fmt(nq)} ${it.unit}`}}
+    log(done?'buy':'unbuy',(done?`נקנה: ${s.name} ×${fmt(s.qty)} ${s.unit}`:`הוחזר לרשימה: ${s.name}`)+extra);
+    toast(done?`${s.name} בעגלה${extra}`:`${s.name} חזר לרשימה`)}finally{busy.delete(id)}}
+async function clearDone(){if(!need())return;const d=S.shop.filter(s=>s.done);for(const s of d)if(!await safe(del('shop',s.id)))return;if(d.length){log('clear',`ניקוי ${d.length} פריטים שנקנו מהרשימה`);toast('הרשימה נוקתה')}}
+async function shrink(f){const url=URL.createObjectURL(f);try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const k=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
+
+/* ---------- rendering ---------- */
+function renderWho(){$('whoAv').textContent=me?me[0]:'?';$('whoAv').style.background=me?col(me):'#1e1b13';$('whoName').textContent=me||'מי אני?';const needFam=FB&&!fam;$('setup').hidden=!needFam;$('picker').hidden=needFam||(!!me&&!picking);$('pickX').hidden=!me}
+function alerts(id,low){const b=$(id);b.hidden=!low.length;if(!low.length){b.innerHTML='';return}const miss=low.filter(it=>!openFor(it)).length;
+  b.innerHTML=`<h3>${low.length===1?'מוצר אחד הגיע':low.length+' מוצרים הגיעו'} למלאי המינימלי</h3><div class="chips">${low.map(it=>`<span class="chip">${esc(it.name)} · ${fmt(qtyOf(it))} ${esc(U(qtyOf(it),it.unit))}${openFor(it)?' · ברשימה':''}</span>`).join('')}</div>${miss?`<button class="btn" type="button" data-act="lowToShop">הוספת ${miss===1?'החסר':miss+' החסרים'} לרשימת הקניות</button>`:'<p class="m" style="margin:0">כל החסרים כבר ברשימת הקניות.</p>'}`}
+function renderHome(){const open=S.shop.filter(s=>!s.done),done=S.shop.length-open.length,low=S.items.filter(isLow);
+  $('hello').textContent=me?`שלום ${me}`:'שלום';$('hShopN').textContent=open.length;
+  $('hShopS').textContent=done?`ועוד ${done} כבר בעגלה`:open.length?'מוכנים לסופר':'הרשימה ריקה';
+  $('hLowN').textContent=low.length;$('hStock').classList.toggle('low',low.length>0);
+  $('hStockS').textContent=S.items.length?`מתוך ${S.items.length} מוצרים במזווה`:'עוד לא הוזן מלאי';
+  alerts('hAlerts',low);alerts('sAlerts',low);
+  $('logFilter').innerHTML=[''].concat(FAM.map(f=>f.n)).map(n=>`<button type="button" class="chip" data-act="logf" data-n="${esc(n)}" aria-pressed="${logF===n}">${n?av(n,'sm')+esc(n):'&nbsp;&nbsp;כולם'}</button>`).join('');
+  const L=S.log.filter(e=>!logF||e.by===logF).slice(0,40);
+  $('log').innerHTML=L.length?L.map(e=>`<li>${av(e.by)}<span><b>${esc(e.by)}</b> · ${esc(e.text)}</span><time>${ago(+e.t)}</time></li>`).join(''):`<li class="empty">${logF?'אין עדיין פעולות של '+esc(logF):'עוד אין פעילות. כל הוספה, צריכה או קנייה תופיע כאן עם שם מי שביצע אותה.'}</li>`}
+function shopRow(s){const img=okImg(s.img),meta=`${fmt(s.qty)} ${esc(U(s.qty,s.unit))} · ${s.done?'נאסף ע״י '+esc(s.doneBy):esc(s.by)+' · '+ago(+s.t)}`;
+  return `<li class="si${s.done?' done':''}" data-id="${esc(s.id)}"><button type="button" class="chk" data-act="done" aria-label="${s.done?'החזרה לרשימה':'סימון כנקנה'}: ${esc(s.name)}"></button>${img?`<img class="th" src="${img}" alt="${esc(s.name)}" data-act="zoom">`:''}<div class="sb" data-act="editShop" role="button" tabindex="0"><b>${esc(s.name)}${s.auto?'<span class="tag">מלאי נמוך</span>':''}</b><span class="m">${meta}</span></div></li>`}
+function renderShop(){const open=S.shop.filter(s=>!s.done).sort((a,b)=>(a.t||0)-(b.t||0)),done=S.shop.filter(s=>s.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  $('shopList').innerHTML=open.length?open.map(shopRow).join(''):`<li class="empty">${done.length?'הכול בעגלה. קנייה נעימה!':'הרשימה ריקה. הוסיפו פריט למעלה, ומוצרים שמגיעים למינימום במלאי יתווספו לכאן לבד.'}</li>`;
+  $('doneBox').hidden=!done.length;$('doneN').textContent=`(${done.length})`;$('doneList').innerHTML=done.map(shopRow).join('');
+  $('shopSum').textContent=open.length?`${open.length} פריטים לקנות`:'';
+  const k=S.items.map(i=>i.name).join('|');if(k!==namesKey){namesKey=k;$('invNames').innerHTML=S.items.map(it=>`<option value="${esc(it.name)}">`).join('')}}
+function jar(it){const q=qtyOf(it),m=rnd(it.min),cap=Math.max(rnd(it.target),m*2,q,step(it.unit)),h=31*Math.min(1,q/cap),my=41-31*Math.min(1,m/cap),c=q<=m?'var(--tom)':q<=m*1.5?'var(--sun)':'var(--ol)';
+  return `<svg class="jar" viewBox="0 0 36 46" aria-hidden="true"><rect x="10" y="2" width="16" height="6" rx="2" fill="var(--ink)" opacity=".8"/><rect x="4.5" y="8" width="27" height="36" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1.5"/>${h>0?`<rect x="7" y="${(41-h).toFixed(1)}" width="22" height="${h.toFixed(1)}" rx="${Math.min(5,h/2).toFixed(1)}" fill="${c}"/>`:''}<line x1="6" x2="30" y1="${my.toFixed(1)}" y2="${my.toFixed(1)}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="2 2"/><rect x="9" y="12" width="3" height="24" rx="1.5" fill="#fff" opacity=".45"/></svg>`}
+function row(it){const q=qtyOf(it),low=q<=rnd(it.min);
+  return `<li class="it${low?' low':''}" data-id="${esc(it.id)}">${jar(it)}<div class="ib" data-act="editItem" role="button" tabindex="0"><b>${esc(it.name)}</b><span class="m">${low?`<span class="w">${q<=0?'נגמר':'מלאי נמוך'}</span> · `:''}מינימום ${fmt(it.min)}${it.by?` · ${esc(it.by)} ${ago(+it.at)}`:''}</span></div><div class="qt"><button type="button" data-act="inc" aria-label="הוספתי ${esc(it.name)}">+</button><output>${fmt(q)}<small>${esc(U(q,it.unit))}</small></output><button type="button" data-act="dec" aria-label="צרכתי ${esc(it.name)}">−</button></div></li>`}
+function renderQuick(){const have=new Set(S.items.map(i=>i.name));
+  $('quickRows').innerHTML=PRESETS.map((p,i)=>have.has(p[0])?'':`<div class="qr" data-i="${i}"><label><input type="checkbox">${esc(p[0])} <span class="m">${esc(p[2])}</span></label><input type="number" inputmode="decimal" min="0" step="1" placeholder="כמה?" aria-label="כמה ${esc(p[0])} יש בבית" data-k="q"><input type="number" inputmode="decimal" min="0" step="1" value="${p[3]}" aria-label="מינימום ${esc(p[0])}" data-k="m"></div>`).join('')||'<p class="m">כל המוצרים הנפוצים כבר במזווה.</p>'}
+function renderStock(){const q=$('q').value.trim(),list=S.items.filter(it=>!q||String(it.name).includes(q)),by={};
+  for(const it of list){const c=it.cat||'אחר';(by[c]||(by[c]=[])).push(it)}
+  const ci=c=>{const i=CATS.indexOf(c);return i<0?99:i};
+  $('stockList').innerHTML=!S.items.length?(loaded?'<p class="empty">המזווה ריק. בחרו מוצרים נפוצים להזנה מהירה של המלאי הראשוני, או הוסיפו מוצר חדש.</p>':'<p class="empty">טוען את המזווה…</p>'):!list.length?`<p class="empty">לא נמצא מוצר בשם "${esc(q)}".</p>`:
+    Object.keys(by).sort((a,b)=>ci(a)-ci(b)).map(c=>`<h3 class="cat">${esc(c)}</h3><ul class="il">${by[c].sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')).map(row).join('')}</ul>`).join('');
+  $('autoAdd').checked=S.cfg.autoAdd!==false;
+  const show=quick===null?loaded&&!S.items.length:quick;if(show&&!$('quickRows').children.length)renderQuick();$('quickForm').hidden=!show}
+function renderNav(){const o=S.shop.filter(s=>!s.done).length,l=S.items.filter(isLow).length;$('bShop').textContent=o;$('bShop').hidden=!o;$('bStock').textContent=l;$('bStock').hidden=!l}
+function render(){renderWho();renderHome();renderShop();renderStock();renderNav()}
+function route(){const h=location.hash.slice(1),v=['home','shop','stock'].includes(h)?h:'home';
+  for(const k of ['home','shop','stock']){$('v-'+k).hidden=k!==v;const a=document.querySelector(`.tabs a[href="#${k}"]`);k===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}window.scrollTo(0,0)}
+
+/* ---------- dialogs ---------- */
+function need(){if(me)return true;picking=true;renderWho();return false}
+function openItem(id){const it=id&&S.items.find(x=>x.id===id);editId=it?it.id:null;$('dItemT').textContent=it?'עריכת מוצר':'מוצר חדש';
+  $('iName').value=it?it.name:'';$('iCat').value=it&&CATS.includes(it.cat)?it.cat:'אחר';$('iUnit').value=it&&UNITS.includes(it.unit)?it.unit:UNITS[0];
+  $('iQty').value=it?fmt(qtyOf(it)):'';$('iMin').value=it?fmt(it.min):'1';$('iTarget').value=it&&rnd(it.target)>0?fmt(it.target):'';
+  const d=$('iDel');d.hidden=!it;d.textContent='מחיקה';delete d.dataset.arm;$('dItem').showModal()}
+function shPrev(){$('shImgP').hidden=!shImg;if(shImg)$('shImgP').src=shImg;$('shImgX').hidden=!shImg;$('shImgT').textContent=shImg?'החלפת תמונה':'הוספת תמונה'}
+function openShop(id){const s=S.shop.find(x=>x.id===id);if(!s)return;shopId=id;$('shName').value=s.name;$('shQty').value=fmt(s.qty);$('shUnit').value=UNITS.includes(s.unit)?s.unit:UNITS[0];
+  shImg=okImg(s.img);shPrev();const d=$('shDel');d.textContent='מחיקה';delete d.dataset.arm;$('dShop').showModal()}
+function arm(b){if(b.dataset.arm)return true;b.dataset.arm=1;b.textContent='לחצו שוב למחיקה';return false}
+
+/* ---------- events ---------- */
+for(const s of ['sUnit','iUnit','shUnit'])$(s).innerHTML=UNITS.map(u=>`<option>${u}</option>`).join('');
+$('iCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+$('fam').innerHTML=FAM.map(f=>`<button type="button" data-act="pick" data-n="${f.n}">${av(f.n)}${f.n}</button>`).join('');
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,li=t.closest('[data-id]'),id=li&&li.dataset.id;
+  if(a==='share')openShare();
+  else if(a==='nshare'){try{await navigator.share({title:'המזווה של הבית',text:'הצטרפו למזווה של הבית',url:shareLink()})}catch(err){}}
+  else if(a==='copy'){try{await navigator.clipboard.writeText(shareLink());toast('הקישור הועתק')}catch(err){$('shareUrl').select()}}
+  else if(a==='newFam'){setFam(newCode());await connect();render();openShare()}
+  else if(a==='pick'){me=t.dataset.n;picking=false;try{localStorage.setItem('mezave.who',me)}catch(err){}render();toast(`שלום ${me}! הפעולות שלך יירשמו על שמך`)}
+  else if(a==='who'){picking=true;renderWho()}else if(a==='pickX'){picking=false;renderWho()}
+  else if(a==='done'){if(need())toggleDone(id)}else if(a==='zoom'){const s=S.shop.find(x=>x.id===id),img=s&&okImg(s.img);if(img){$('lbImg').src=img;$('lbImg').alt=s.name;$('lb').hidden=false}}
+  else if(a==='editShop')openShop(id);else if(a==='editItem')openItem(id);else if(a==='newItem')openItem(null);
+  else if(a==='inc'||a==='dec'){if(need())bump(id,a==='inc'?1:-1)}
+  else if(a==='quick'){quick=true;renderQuick();renderStock();$('quickForm').scrollIntoView({block:'start'})}
+  else if(a==='quickClose'){quick=false;renderStock()}
+  else if(a==='lowToShop')lowToShop();else if(a==='clearDone')clearDone();
+  else if(a==='logf'){logF=t.dataset.n;renderHome()}else if(a==='close')t.closest('dialog').close();
+  else if(a==='delItem'){if(!arm(t))return;const it=S.items.find(x=>x.id===editId);$('dItem').close();if(!it||!need())return;if(pend[it.id]){clearTimeout(pend[it.id].t);delete pend[it.id]}if(await safe(del('items',it.id)))log('del',`מוצר הוסר מהמזווה: ${it.name}`)}
+  else if(a==='delShop'){if(!arm(t))return;const s=S.shop.find(x=>x.id===shopId);$('dShop').close();if(!s||!need())return;if(await safe(del('shop',s.id)))log('del',`הסרה מרשימת הקניות: ${s.name}`)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lb').hidden){$('lb').hidden=true;return}const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'){e.preventDefault();t.click()}});
+$('lb').addEventListener('click',()=>$('lb').hidden=true);
+$('q').addEventListener('input',renderStock);
+$('autoAdd').addEventListener('change',async e=>{const v=e.target.checked;if(!need()){e.target.checked=!v;return}if(await safe(setCfg({autoAdd:v})))log('cfg',v?'הפעלת הוספה אוטומטית לרשימת הקניות':'כיבוי הוספה אוטומטית לרשימת הקניות');else e.target.checked=!v});
+$('quickRows').addEventListener('input',e=>{if(e.target.dataset.k==='q'&&e.target.value!=='')e.target.closest('.qr').querySelector('input[type=checkbox]').checked=true});
+$('quickForm').addEventListener('submit',async e=>{e.preventDefault();if(!need())return;
+  const rows=[...$('quickRows').querySelectorAll('.qr')].filter(r=>r.querySelector('input[type=checkbox]').checked);if(!rows.length){toast('סמנו לפחות מוצר אחד','warn');return}
+  const added=[];for(const r of rows){const p=PRESETS[+r.dataset.i],v={name:p[0],cat:p[1],unit:p[2],qty:Math.max(0,rnd(r.querySelector('[data-k=q]').value)),min:Math.max(0,rnd(r.querySelector('[data-k=m]').value)),target:0,by:who(),at:Date.now()},id=uid();
+    if(!await safe(put('items',id,v)))break;added.push({id,...v})}
+  if(!added.length)return;log('init',`הזנת מלאי ראשוני: ${added.length} מוצרים`);
+  let n=0;for(const it of added)if(await lowCheck(it,false,true))n++;
+  quick=false;$('quickRows').innerHTML='';renderStock();toast(`${added.length} מוצרים נוספו למזווה${n?` · ${n} חסרים נוספו לרשימת הקניות`:''}`)});
+$('fItem').addEventListener('submit',async e=>{e.preventDefault();if(!need())return;const name=$('iName').value.trim().slice(0,50);if(!name)return;
+  const old=editId&&S.items.find(x=>x.id===editId);if(S.items.some(x=>x.name===name&&x.id!==editId)){toast('כבר יש במזווה מוצר בשם הזה','warn');return}
+  const v={name,cat:$('iCat').value,unit:$('iUnit').value,qty:Math.max(0,rnd($('iQty').value)),min:Math.max(0,rnd($('iMin').value)),target:Math.max(0,rnd($('iTarget').value)),by:who(),at:Date.now()};
+  $('dItem').close();const id=editId||uid();if(pend[id]){clearTimeout(pend[id].t);delete pend[id]}
+  if(!await safe(put('items',id,v)))return;
+  log(old?'edit':'new',`${old?'עדכון מוצר':'מוצר חדש במזווה'}: ${name} · ${fmt(v.qty)} ${v.unit} (מינימום ${fmt(v.min)})`);
+  await lowCheck({id,...v},old?rnd(old.qty)<=rnd(old.min):false)});
+$('sImg').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{sImg=await shrink(f);$('sPrevImg').src=sImg;$('sPrev').hidden=false;$('sImgT').textContent='החלפת תמונה'}catch(err){toast('לא הצלחתי לקרוא את התמונה','warn')}});
+$('sImgX').addEventListener('click',()=>{sImg='';$('sPrev').hidden=true;$('sImgT').textContent='צילום או תמונה'});
+$('sName').addEventListener('change',()=>{const it=S.items.find(x=>x.name===$('sName').value.trim());if(it){$('sUnit').value=UNITS.includes(it.unit)?it.unit:UNITS[0];$('sQty').value=fmt(refillQty(it,qtyOf(it)))}});
+$('addShop').addEventListener('submit',async e=>{e.preventDefault();if(!need())return;const name=$('sName').value.trim().slice(0,60);if(!name)return;
+  if(S.shop.some(s=>!s.done&&s.name===name)){toast(`${name} כבר ברשימה. אפשר ללחוץ עליו ולשנות כמות`,'warn');return}
+  const it=S.items.find(x=>x.name===name),v={name,qty:Math.max(0,rnd($('sQty').value))||1,unit:$('sUnit').value,img:sImg||null,invId:it?it.id:null,auto:false,done:false,by:who(),t:Date.now()};
+  if(!await safe(put('shop',uid(),v)))return;log('list',`הוספה לרשימת הקניות: ${name} ×${fmt(v.qty)} ${v.unit}`);
+  $('sName').value='';$('sQty').value='1';sImg='';$('sPrev').hidden=true;$('sImgT').textContent='צילום או תמונה';$('sName').focus()});
+$('shImg').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{shImg=await shrink(f);shPrev()}catch(err){toast('לא הצלחתי לקרוא את התמונה','warn')}});
+$('shImgX').addEventListener('click',()=>{shImg='';shPrev()});
+$('fShop').addEventListener('submit',async e=>{e.preventDefault();const s=S.shop.find(x=>x.id===shopId);if(!s){$('dShop').close();return}if(!need())return;const name=$('shName').value.trim().slice(0,60);if(!name)return;
+  const it=S.items.find(x=>x.name===name),v={name,qty:Math.max(0,rnd($('shQty').value))||1,unit:$('shUnit').value,img:shImg||null,invId:it?it.id:(name===s.name?s.invId||null:null)};
+  $('dShop').close();if(await safe(patch('shop',s.id,v)))log('list',`עדכון פריט ברשימה: ${name} ×${fmt(v.qty)} ${v.unit}`)});
+$('fJoin').addEventListener('submit',async e=>{e.preventDefault();const v=$('joinIn').value.trim();let c=v;try{c=new URL(v).searchParams.get('f')||''}catch(err){}
+  if(!famOk(c)){toast('זה לא נראה כמו קישור הזמנה. בקשו מבן הבית לשלוח אותו שוב','warn');return}setFam(c);await connect();render()});
+addEventListener('offline',()=>status('offline'));
+addEventListener('online',()=>status(FB?'':'demo'));
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('hashchange',route);
+setInterval(()=>{renderHome();renderShop()},60000);
+route();render();connect();
+}
+</script>
+</body>
+</html>

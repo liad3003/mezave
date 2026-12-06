@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// המזווה של הבית: כל משפחה שמורה תחת families/<קוד>, והקוד הארוך מהקישור הוא המפתח.
+// אי אפשר לרשום את כל המשפחות, רק לגשת למשפחה שהקוד שלה ידוע.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /families/{fam}/{coll}/{id} {
+      allow read, write: if fam.size() >= 20
+                         && coll in ['items', 'shop', 'log', 'config'];
+    }
+  }
+}
